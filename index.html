@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay a recorded tool-calling diagnostic, examine the Delta League submission, and explore a hypothetical inference-cost scenario.">
+  <meta name="theme-color" content="#252d20">
+  <title>Mystique — A tool-calling replay</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iOCIgZmlsbD0iIzI1MmQyMCIvPgogIDxwYXRoIGQ9Ik0xNSA0NVYxOWg1bDEyIDE4IDEyLTE4aDV2MjZoLTZWMjlMMzIgNDUgMjEgMjl2MTZ6IiBmaWxsPSIjZjhmN2YxIi8+Cjwvc3ZnPgo=" type="image/svg+xml">
+  <style>
+:root {
+  color-scheme: light;
+  --paper: #fbfaf6;
+  --surface: #fffefa;
+  --ink: #242b21;
+  --muted: #525a50;
+  --olive: #252d20;
+  --line: #d6d9ce;
+  --cobalt: #2646a4;
+  --cobalt-dark: #173582;
+  --blue-paper: #f1f3fa;
+  --sage-paper: #eef0e7;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.6 var(--sans);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--cobalt-dark);
+  text-decoration-thickness: .07em;
+  text-underline-offset: .2em;
+}
+
+a:hover {
+  text-decoration-thickness: .13em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 4px;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1, h2, h3, p, blockquote, figure, dl, dd, fieldset {
+  margin: 0;
+}
+
+h1, h2, h3 {
+  font-weight: 400;
+}
+
+h1, .section-intro h2, .pilot-section h2, .response h3 {
+  font-family: var(--serif);
+}
+
+h1 {
+  font-size: clamp(2.65rem, 5.5vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -.054em;
+  text-wrap: balance;
+}
+
+.section-intro h2, .pilot-section h2 {
+  font-size: clamp(2.2rem, 3.7vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -.041em;
+  text-wrap: balance;
+}
+
+code {
+  font-family: var(--mono);
+}
+
+section[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.shell {
+  max-width: 75rem;
+  padding-inline: clamp(1rem, 4.5vw, 2.75rem);
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  top: .5rem;
+  left: .5rem;
+  padding: .65rem .9rem;
+  transform: translateY(-170%);
+  background: var(--surface);
+  color: var(--cobalt-dark);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.site-header {
+  background: var(--olive);
+  color: var(--paper);
+}
+
+.header-inner {
+  display: flex;
+  min-height: 3.65rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.wordmark {
+  font: 1.55rem/1 var(--serif);
+  letter-spacing: -.04em;
+}
+
+.site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-header a:hover {
+  text-decoration: underline;
+}
+
+.site-header :focus-visible {
+  outline-color: var(--paper);
+}
+
+.site-header nav {
+  display: flex;
+  gap: clamp(.8rem, 3vw, 2.2rem);
+}
+
+.site-header nav a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: #edf0e5;
+  font-size: .875rem;
+}
+
+.eyebrow {
+  color: var(--cobalt-dark);
+  font-size: .8125rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.replay-section {
+  padding-block: clamp(2.4rem, 5.5vw, 4.75rem) clamp(2.5rem, 5vw, 4.25rem);
+}
+
+.replay-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.6rem 2rem;
+  margin-block-end: clamp(1.4rem, 3.5vw, 2.5rem);
+}
+
+.replay-kicker {
+  margin-block-end: .85rem;
+}
+
+.replay-context {
+  flex: none;
+  border-inline-start: 2px solid var(--cobalt);
+  padding-inline-start: .95rem;
+  margin-block-end: .15rem;
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.replay-context strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.replay {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.prompt {
+  padding: .95rem clamp(1rem, 3vw, 2rem) 1.4rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.prompt-top {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .15rem 1rem;
+  margin-block-end: .35rem;
+}
+
+.secondary {
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.prompt > p {
+  max-width: 45rem;
+  font: clamp(1.31rem, 2.5vw, 1.75rem)/1.38 var(--serif);
+  letter-spacing: -.015em;
+}
+
+.view-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem;
+  min-width: 0;
+  padding: .16rem;
+  border: 1px solid var(--line);
+}
+
+.view-picker label {
+  position: relative;
+  display: block;
+}
+
+.view-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.view-picker span {
+  display: grid;
+  min-height: 2.2rem;
+  padding-inline: .68rem;
+  place-items: center;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 620;
+  line-height: 1.1;
+}
+
+.view-picker label:hover span {
+  color: var(--cobalt-dark);
+  background: var(--blue-paper);
+}
+
+.view-picker input:checked + span {
+  color: white;
+  background: var(--cobalt);
+}
+
+.view-picker input:focus-visible + span {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 3px;
+}
+
+.responses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.replay:not([data-view="compare"]) .responses {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.response {
+  min-width: 0;
+  padding: 1.35rem clamp(1rem, 3vw, 2rem) 1.55rem;
+}
+
+.parent-response {
+  background: #f7f7f0;
+}
+
+.edited-response {
+  background: var(--blue-paper);
+}
+
+.replay[data-view="compare"] .edited-response {
+  border-inline-start: 1px solid var(--line);
+}
+
+.response-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem .75rem;
+  padding-block-end: .75rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.response h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.6rem);
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.response-status {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 620;
+}
+
+.response-status::before {
+  width: .43rem;
+  height: .43rem;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  content: "";
+}
+
+.edited-response .response-status {
+  color: var(--cobalt-dark);
+}
+
+.edited-response .response-status::before {
+  background: currentColor;
+}
+
+.response-label {
+  margin-block: .9rem .35rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.response blockquote {
+  max-width: 29rem;
+  font: clamp(1.24rem, 2.1vw, 1.52rem)/1.45 var(--serif);
+}
+
+.response-note {
+  max-width: 26rem;
+  margin-block-start: .65rem;
+  color: var(--muted);
+  font-size: .9375rem;
+}
+
+.tool-call {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tool-name {
+  display: block;
+  margin-block-end: .25rem;
+  color: var(--cobalt-dark);
+  font-size: .96rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.arguments {
+  padding-inline-start: .65rem;
+  border-inline-start: 1px solid #a9b7e0;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+
+.arguments div {
+  display: grid;
+  grid-template-columns: 6.35rem minmax(0, 1fr);
+  gap: .35rem;
+}
+
+.arguments dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.arguments dd {
+  color: var(--cobalt-dark);
+  overflow-wrap: anywhere;
+}
+
+.replay figcaption {
+  padding: .72rem clamp(1rem, 3vw, 2rem);
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.evidence-section {
+  padding-block-end: clamp(3rem, 6.5vw, 5.25rem);
+}
+
+.evidence-layout, .scenario-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  align-items: start;
+  gap: clamp(1.7rem, 6vw, 6rem);
+}
+
+.evidence-layout {
+  padding-block-start: clamp(2rem, 4.65vw, 3.5rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.section-intro h2, .pilot-section h2 {
+  margin-block: .48rem .95rem;
+}
+
+.section-intro > p:not(.eyebrow), .pilot-section p:not(.eyebrow) {
+  max-width: 32rem;
+  color: var(--muted);
+}
+
+.section-intro p strong {
+  color: var(--ink);
+}
+
+.section-intro .source-note {
+  margin-block-start: 1.25rem;
+  font-size: .875rem;
+}
+
+.source-note a {
+  font-weight: 650;
+}
+
+.source-note span {
+  display: block;
+  margin-block-start: .25rem;
+}
+
+.score-figure {
+  padding: .95rem 0 .7rem;
+  border-block-start: 2px solid var(--olive);
+  border-block-end: 1px solid var(--line);
+}
+
+.score-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .2rem 1rem;
+  margin-block-end: 1.1rem;
+}
+
+.score-figure figcaption span {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.score-chart {
+  display: grid;
+  gap: .95rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-chart li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .33rem .55rem;
+  font-size: .9375rem;
+}
+
+.score-value {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.submitted-score {
+  color: var(--cobalt-dark);
+  font-weight: 650;
+}
+
+.score-track, .score-fill {
+  display: block;
+  height: .52rem;
+}
+
+.score-track {
+  grid-column: 1 / -1;
+  background: #e8eae2;
+}
+
+.score-fill {
+  width: var(--score);
+}
+
+.original-fill {
+  background: #7b8773;
+}
+
+.submitted-fill {
+  background: var(--cobalt);
+}
+
+.parent-fill {
+  background: #474f44;
+}
+
+.score-axis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  justify-items: center;
+  margin-block-start: .47rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-axis span:nth-child(1) { justify-self: start; }
+.score-axis span:nth-child(2) { transform: translateX(-25%); }
+.score-axis span:nth-child(4) { transform: translateX(25%); }
+.score-axis span:nth-child(5) { justify-self: end; }
+
+.score-details {
+  border-block-end: 1px solid var(--line);
+  font-size: .9375rem;
+}
+
+.score-details summary {
+  width: fit-content;
+  padding-block: .62rem;
+  color: var(--cobalt-dark);
+  font-weight: 620;
+  cursor: pointer;
+}
+
+.score-details summary:hover {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.score-details table {
+  width: 100%;
+  margin-block-end: .8rem;
+  border-collapse: collapse;
+}
+
+.score-details caption {
+  padding-block: .15rem .65rem;
+  color: var(--muted);
+  font-size: .875rem;
+  text-align: start;
+}
+
+.score-details th, .score-details td {
+  padding: .5rem .6rem;
+  border-block-end: 1px solid var(--line);
+  text-align: start;
+}
+
+.score-details thead th {
+  background: var(--sage-paper);
+}
+
+.score-details tr > :last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.validation-note {
+  display: grid;
+  gap: .3rem;
+  margin-block-start: .9rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.validation-score {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.scenario-section {
+  padding-block: clamp(2.65rem, 6vw, 4.9rem);
+  background: var(--sage-paper);
+  border-block: 1px solid var(--line);
+}
+
+.scenario-calculator {
+  padding-block-start: .9rem;
+  border-block-start: 2px solid var(--olive);
+}
+
+.scenario-assumption, .scenario-scope, .no-script-note {
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+.scenario-assumption strong {
+  color: var(--ink);
+}
+
+.no-script-note {
+  margin-block: .75rem;
+}
+
+.scenario-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem 1.55rem;
+  padding-block: 1.05rem .95rem;
+}
+
+.scenario-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.scenario-control label {
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.control-value {
+  color: var(--cobalt-dark);
+  font-size: 1.06rem;
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-control input {
+  width: 100%;
+  min-height: 2.35rem;
+  margin: 0;
+  accent-color: var(--cobalt);
+  cursor: pointer;
+}
+
+.range-limits, .chart-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: .45rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 1.85rem;
+  align-items: center;
+  min-height: 10.5rem;
+  padding: 1rem clamp(.8rem, 2vw, 1.4rem);
+  margin-block-start: .35rem;
+  border: 1px solid #cdd2c3;
+  background: var(--surface);
+}
+
+.result-label {
+  color: var(--ink);
+  font-size: .875rem;
+  font-weight: 650;
+}
+
+.savings {
+  display: block;
+  color: var(--cobalt-dark);
+  font: clamp(1.85rem, 3.15vw, 3.15rem)/1.15 var(--serif);
+  letter-spacing: -.048em;
+  font-variant-numeric: lining-nums tabular-nums;
+  overflow-wrap: anywhere;
+  margin-block: .23rem .32rem;
+}
+
+.formula {
+  color: var(--muted);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scenario-chart {
+  padding: .4rem .32rem 0;
+}
+
+.chart-area {
+  position: relative;
+  height: 4.8rem;
+}
+
+.chart-area svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chart-axis, .scenario-slope {
+  fill: none;
+  stroke: #879183;
+  stroke-width: 1;
+}
+
+.scenario-slope {
+  stroke: var(--cobalt);
+  stroke-width: 2;
+}
+
+.chart-marker {
+  position: absolute;
+  top: var(--marker-top);
+  left: var(--marker-left);
+  width: .73rem;
+  height: .73rem;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--cobalt);
+  box-shadow: 0 0 0 1px var(--cobalt);
+}
+
+.chart-max {
+  position: absolute;
+  top: -.32rem;
+  left: .42rem;
+  color: var(--muted);
+  font-size: .8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-labels {
+  margin-block-start: .28rem;
+}
+
+.chart-caption {
+  display: block;
+  color: var(--muted);
+  font-size: .8125rem;
+  text-align: center;
+}
+
+.scenario-scope {
+  margin-block-start: .85rem;
+}
+
+.pilot-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  padding-block: clamp(2.6rem, 6vw, 4.85rem);
+}
+
+.pilot-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: .65rem .9rem;
+  border: 1px solid var(--cobalt);
+  color: var(--cobalt-dark);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.pilot-link:hover {
+  background: var(--cobalt);
+  color: white;
+}
+
+@media (max-width: 54rem) {
+  .replay-intro {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .evidence-layout, .scenario-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section-intro h2, .pilot-section h2 {
+    text-wrap: pretty;
+  }
+}
+
+@media (max-width: 39rem) {
+  .responses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .replay[data-view="compare"] .edited-response {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+
+  .replay-intro, .pilot-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .replay-context {
+    line-height: 1.45;
+  }
+
+  .replay-context br {
+    display: none;
+  }
+
+  .replay-context strong::after {
+    content: " · ";
+  }
+}
+
+@media (max-width: 28rem) {
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .15rem;
+    padding-block-start: .75rem;
+  }
+
+  .site-header nav {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 .4rem;
+  }
+
+  .wordmark {
+    align-self: flex-start;
+    padding-block: .22rem;
+  }
+
+  .prompt-top {
+    margin-block-end: .7rem;
+  }
+
+  .scenario-controls, .scenario-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenario-result {
+    gap: .85rem;
+  }
+}
+
+</style>
+  
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top">Mystique</a>
+      <nav aria-label="Main navigation">
+        <a href="#replay">Replay</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#scenario">Scenario</a>
+        <a href="#pilot">Pilot</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="shell replay-section" id="replay" aria-labelledby="replay-heading">
+      <div class="replay-intro">
+        <div>
+          <p class="eyebrow replay-kicker">Recorded local diagnostic</p>
+          <h1 id="replay-heading">One prompt, two responses.</h1>
+        </div>
+        <p class="replay-context"><strong>Qwen3.5-0.8B</strong><br>One BFCL-style example</p>
+      </div>
+
+      <figure class="replay" id="replay-record" data-view="compare">
+        <div class="prompt">
+          <div class="prompt-top">
+            <h2 class="eyebrow">Prompt <span class="secondary">· Condensed</span></h2>
+            <fieldset class="view-picker" id="view-picker" hidden>
+              <legend class="visually-hidden">Replay view</legend>
+              <label><input type="radio" name="replay-view" value="compare" checked><span>Compare</span></label>
+              <label><input type="radio" name="replay-view" value="parent"><span>Parent</span></label>
+              <label><input type="radio" name="replay-view" value="edited"><span>Edited</span></label>
+            </fieldset>
+          </div>
+          <p>Calculate Brazil’s population density in 2022 given 213 million people and a land area of 8.5 million km².</p>
+        </div>
+
+        <div class="responses">
+          <section class="response parent-response" id="parent-response" aria-labelledby="parent-heading">
+            <div class="response-heading">
+              <h3 id="parent-heading">Parent response</h3>
+              <p class="response-status">No tool call</p>
+            </div>
+            <p class="response-label">Output excerpt</p>
+            <blockquote>“The population density is approximately 25.06%”</blockquote>
+            <p class="response-note">The response used a percentage where the task called for people per km².</p>
+          </section>
+
+          <section class="response edited-response" id="edited-response" aria-labelledby="edited-heading">
+            <div class="response-heading">
+              <h3 id="edited-heading">Edited response</h3>
+              <p class="response-status">Tool call emitted</p>
+            </div>
+            <p class="response-label">Tool and arguments</p>
+            <div class="tool-call">
+              <code class="tool-name">calculate_density</code>
+              <dl class="arguments">
+                <div><dt><code>country</code></dt><dd><code>"Brazil"</code></dd></div>
+                <div><dt><code>year</code></dt><dd><code>2022</code></dd></div>
+                <div><dt><code>population</code></dt><dd><code>213000000</code></dd></div>
+                <div><dt><code>land_area</code></dt><dd><code>8500000</code></dd></div>
+              </dl>
+            </div>
+          </section>
+        </div>
+        <figcaption>The recording ends at the model output, before tool execution. The private test scores below come from Delta League’s separate evaluation.</figcaption>
+      </figure>
+    </section>
+
+    <section class="shell evidence-section" id="evidence" aria-labelledby="evidence-heading">
+      <div class="evidence-layout">
+        <div class="section-intro">
+          <p class="eyebrow">Public evidence</p>
+          <h2 id="evidence-heading">The private test</h2>
+          <p>The submitted edit scored <strong>36.30 percentage points above the original</strong> and <strong>1.20 points below its exact reconstruction parent</strong>.</p>
+          <p><a href="https://deltaleague.ai/?model=qwen35-08b-v1">Tied for #6 on the Qwen3.5-0.8B track</a> when checked on Dec 7, 2026.</p>
+          <p class="source-note">
+            <a href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/">Half-strength layer-23 tool-calling edit</a>
+            <span>LocktheBow · <time datetime="2026-12-04">Dec 4, 2026</time> · Qwen3.5-0.8B</span>
+          </p>
+        </div>
+
+        <div>
+          <figure class="score-figure">
+            <figcaption><strong>Delta League private-test score</strong><span>0–100% scale</span></figcaption>
+            <ul class="score-chart" role="list">
+              <li>
+                <span class="score-label">Original model</span>
+                <span class="score-value">17.40%</span>
+                <span class="score-track" aria-hidden="true"><span class="score-fill original-fill" style="--score: 17.4%"></span></span>
+              </li>
+              <li class="submitted-score">
+                <span class="score-label">Submitted edit</span>
+                <span class="score-value">53.70%</span>
+                <span class="score-track" aria-hidden="true"><span class="score-fill submitted-fill" style="--score: 53.7%"></span></span>
+              </li>
+              <li>
+                <span class="score-label">Exact reconstruction parent</span>
+                <span class="score-value">54.90%</span>
+                <span class="score-track" aria-hidden="true"><span class="score-fill parent-fill" style="--score: 54.9%"></span></span>
+              </li>
+            </ul>
+            <div class="score-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          </figure>
+
+          <details class="score-details">
+            <summary>View private-test score table</summary>
+            <table>
+              <caption>Qwen3.5-0.8B · Same Delta League private-test split for all three rows</caption>
+              <thead><tr><th scope="col">Model</th><th scope="col">Score</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Original model</th><td>17.40%</td></tr>
+                <tr><th scope="row">Submitted edit</th><td>53.70%</td></tr>
+                <tr><th scope="row">Exact reconstruction parent</th><td>54.90%</td></tr>
+              </tbody>
+            </table>
+          </details>
+
+          <div class="validation-note">
+            <p><strong>Sampled validation</strong> <span class="validation-score">46.96%</span> for the submitted edit, up <strong>6.68 percentage points</strong> from the original on that split.</p>
+            <p>Each score uses the evaluation items in its named split. The private test and sampled validation use separate sets of items.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="scenario-section" id="scenario" aria-labelledby="scenario-heading">
+      <div class="shell scenario-layout">
+        <div class="section-intro">
+          <p class="eyebrow">Illustrative scenario</p>
+          <h2 id="scenario-heading">The value of a repeated workload</h2>
+          <p>Inference workloads often run the same task at scale. If a team verifies a lower serving cost while meeting its task-quality requirements, the cost advantage recurs as that workload runs.</p>
+          <p><strong>What we’re building:</strong> a research lab for learning where to intervene in a model’s weights, anticipating what an edit might break, and proving its value on workloads we haven’t tuned against. Our ambition is to build that judgment into a discipline teams can use to make decisions about how they serve models at scale.</p>
+          <p><strong>What billion-dollar impact would take:</strong> a verified 10% cost reduction across $10B of eligible annual inference spend would yield $1B in gross annual savings across those deployments. That’s an illustrative scale calculation, not our revenue, valuation, addressable market, or measured savings.</p>
+          <p class="source-note"><span>Technical background: <a href="https://serre-lab.github.io/CPSY1291-2026/slides/L08_learning-weights-backprop-reading.html">Brown CPSY 1291, Lecture 8, slide 8</a> explains how a model neuron’s weights set its decision boundary. The cost scenario is separate.</span></p>
+        </div>
+
+        <div class="scenario-calculator">
+          <p class="scenario-assumption" id="scenario-assumptions"><strong>Hypothetical inputs.</strong> Assume the same workload volume and a reduction verified at the required task quality. The calculation covers gross savings before implementation costs.</p>
+
+          <div class="scenario-controls" id="scenario-controls" hidden>
+            <div class="scenario-control">
+              <label for="spend">Yearly inference spend</label>
+              <span class="control-value" id="spend-value" aria-hidden="true">$2,000,000</span>
+              <input id="spend" type="range" min="0" max="10000000" step="50000" value="2000000" aria-valuetext="$2,000,000 per year" aria-describedby="scenario-assumptions">
+              <div class="range-limits" aria-hidden="true"><span>$0</span><span>$10M</span></div>
+            </div>
+            <div class="scenario-control">
+              <label for="reduction">Hypothetical cost reduction</label>
+              <span class="control-value" id="reduction-value" aria-hidden="true">15%</span>
+              <input id="reduction" type="range" min="0" max="50" step="1" value="15" aria-valuetext="15 percent" aria-describedby="scenario-assumptions">
+              <div class="range-limits" aria-hidden="true"><span>0%</span><span>50%</span></div>
+            </div>
+          </div>
+          <noscript><p class="no-script-note">The chart shows the initial example. Enable JavaScript to change its assumptions.</p></noscript>
+
+          <div class="scenario-result">
+            <div>
+              <p class="result-label" id="savings-label">Illustrative annual gross savings</p>
+              <output class="savings" id="savings" for="spend reduction" aria-labelledby="savings-label">$300,000</output>
+              <p class="formula" id="formula">$2,000,000 × 15%</p>
+            </div>
+            <div class="scenario-chart" aria-hidden="true">
+              <div class="chart-area">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                  <path class="chart-axis" d="M 0,0 V 100 H 100" vector-effect="non-scaling-stroke"/>
+                  <path class="scenario-slope" id="scenario-slope" d="M 0,100 L 100,0" vector-effect="non-scaling-stroke"/>
+                </svg>
+                <span class="chart-marker" id="chart-marker" style="--marker-left: 30%; --marker-top: 70%"></span>
+                <span class="chart-max" id="chart-max">$1M</span>
+              </div>
+              <div class="chart-labels"><span>0%</span><span>50%</span></div>
+              <span class="chart-caption">Hypothetical reduction</span>
+            </div>
+          </div>
+          <p class="scenario-scope">The sliders model how gross savings change with spend and a hypothetical reduction. The benchmark scores above measure task performance in Delta League.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="shell pilot-section" id="pilot" aria-labelledby="pilot-heading">
+      <div>
+        <p class="eyebrow">Pilot</p>
+        <h2 id="pilot-heading">Test one repeated task</h2>
+        <p>Bring one recurring inference workload and a quality threshold. Compare the cost per successful task against your current setup.</p>
+      </div>
+      <a class="pilot-link" href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/">Find LocktheBow on Delta League</a>
+    </section>
+  </main>
+<script>
+const replay = document.querySelector("#replay-record");
+const viewPicker = document.querySelector("#view-picker");
+const parentResponse = document.querySelector("#parent-response");
+const editedResponse = document.querySelector("#edited-response");
+
+function showReplayView(view) {
+  replay.dataset.view = view;
+  parentResponse.hidden = view === "edited";
+  editedResponse.hidden = view === "parent";
+}
+
+viewPicker.addEventListener("change", (event) => {
+  showReplayView(event.target.value);
+});
+showReplayView(viewPicker.querySelector("input:checked").value);
+viewPicker.hidden = false;
+
+const scenarioControls = document.querySelector("#scenario-controls");
+const spend = document.querySelector("#spend");
+const reduction = document.querySelector("#reduction");
+const spendValue = document.querySelector("#spend-value");
+const reductionValue = document.querySelector("#reduction-value");
+const savings = document.querySelector("#savings");
+const formula = document.querySelector("#formula");
+const chartMarker = document.querySelector("#chart-marker");
+const chartMax = document.querySelector("#chart-max");
+const scenarioSlope = document.querySelector("#scenario-slope");
+
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const compactDollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  notation: "compact",
+  maximumFractionDigits: 3,
+});
+
+function updateScenario() {
+  const yearlySpend = spend.valueAsNumber;
+  const reductionPercent = reduction.valueAsNumber;
+  const maximumReduction = Number(reduction.max);
+  const annualSavings = yearlySpend * reductionPercent / 100;
+  const plotPosition = reductionPercent / maximumReduction * 100;
+  const spendLabel = dollars.format(yearlySpend);
+  const reductionLabel = `${reductionPercent}%`;
+  const hasSpend = yearlySpend > 0;
+
+  spendValue.textContent = spendLabel;
+  reductionValue.textContent = reductionLabel;
+  spend.setAttribute("aria-valuetext", `${spendLabel} per year`);
+  reduction.setAttribute("aria-valuetext", `${reductionPercent} percent`);
+
+  savings.value = dollars.format(annualSavings);
+  formula.textContent = `${spendLabel} × ${reductionLabel}`;
+  chartMax.textContent = compactDollars.format(yearlySpend * maximumReduction / 100);
+  chartMax.hidden = !hasSpend;
+  scenarioSlope.setAttribute("d", hasSpend ? "M 0,100 L 100,0" : "M 0,100 H 100");
+  chartMarker.style.setProperty("--marker-left", `${plotPosition}%`);
+  chartMarker.style.setProperty("--marker-top", `${hasSpend ? 100 - plotPosition : 100}%`);
+}
+
+scenarioControls.addEventListener("input", updateScenario);
+updateScenario();
+scenarioControls.hidden = false;
+
+</script>
+</body>
+</html>
