@@ -14,11 +14,12 @@
     <div class="wrap">
       <div class="header-bar">
         <a class="brand" href="../index.html">MYSTIQUE</a>
-        <nav class="site-nav" aria-label="Primary sections">
-          <a href="../index.html#replay">01 Replay</a>
-          <a href="../evidence/index.html">02 Evidence</a>
-          <a href="../index.html#compression">03 Compression</a>
-          <a href="index.html" aria-current="page">04 Pilot</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Lab</a>
+          <a href="../weight-editing/index.html">Weight Editing</a>
+          <a href="../kr/index.html">KR</a>
+          <a href="../play/index.html">Play</a>
+          <a href="../library/index.html">Library</a>
         </nav>
       </div>
       <div class="double-rule" aria-hidden="true"></div>
@@ -29,17 +30,17 @@
     <section class="section-band section-band--hero">
       <div class="wrap prose">
         <p class="breadcrumb"><a href="../index.html">Home</a> / Pilot</p>
-        <p class="kicker">04 / PILOT</p>
+        <p class="kicker">PILOT</p>
         <h1 class="hero-title">Bring one checkpoint<br>and one workload.</h1>
         <p class="page-lead">
-          A scoped pilot compares a single candidate edit against its exact parent checkpoint on one concrete workload, measuring both target behavior and guard regressions under identical evaluation conditions.
+          We’d compare two versions of the same checkpoint on one workload. We’d measure what the change was meant to improve and what it might break.
         </p>
 
         <h2>What gets measured</h2>
         <ul>
           <li><strong>Exact-parent parity:</strong> Side-by-side comparison between the unmodified parent checkpoint and the candidate edit on identical prompts and parameters.</li>
           <li><strong>Target vs. guard split:</strong> Separate reporting of intended behavioral changes (such as tool-call emission) alongside non-target guard checks (such as no-tool cases and reasoning controls).</li>
-          <li><strong>Separate compression check:</strong> Where parameter reduction is evaluated, checkpoint reload verification is reported independently from task quality and latency.</li>
+          <li><strong><a href="../kr/index.html">KR compression</a>:</strong> Measure generation speed and task quality separately from the checkpoint reload check.</li>
         </ul>
 
         <div class="callout-box callout-box--blue" role="note" aria-label="Pilot contact notice">
@@ -59,30 +60,10 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
-      <div class="footer-grid">
-        <div>
-          <strong class="brand">MYSTIQUE</strong>
-          <p class="footer-meta">Public research preview.</p>
-        </div>
-        <div>
-          <p class="footer-heading">Navigate</p>
-          <ul class="footer-links">
-            <li><a href="../index.html">Home &amp; Replay</a></li>
-            <li><a href="../play/index.html">Play — One Weight Exercise</a></li>
-            <li><a href="../evidence/index.html">02 Evidence Breakdown</a></li>
-            <li><a href="../library/index.html">Library — Wiki &amp; Notes</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="footer-heading">Notes</p>
-          <ul class="footer-links">
-            <li><a href="../library/one-tensor-edit.html">What a tensor replacement means</a></li>
-            <li><a href="../library/exact-parent-comparison.html">Exact-parent comparison</a></li>
-            <li><a href="../library/dec-7-field-note.html">Dec 7, 2026 field note</a></li>
-          </ul>
-        </div>
-      </div>
+    <div class="wrap footer-grid">
+      <div><a class="brand" href="../index.html">MYSTIQUE</a><p class="footer-meta">Independent research on editing and compressing open-weight models.</p></div>
+      <div><p class="footer-heading">Projects</p><ul class="footer-links"><li><a href="../weight-editing/index.html">Weight Editing</a></li><li><a href="../kr/index.html">KR · Model Compression</a></li></ul></div>
+      <div><p class="footer-heading">Explore</p><ul class="footer-links"><li><a href="../play/index.html">Play</a></li><li><a href="../library/index.html">Library</a></li><li><a href="../pilot/index.html">Pilot scope</a></li></ul></div>
     </div>
   </footer>
 </body>

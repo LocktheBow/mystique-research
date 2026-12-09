@@ -615,13 +615,13 @@ summary:focus-visible {
 }
 
 .compression-bar-fill {
-  width: 92.91%;
+  width: 92.92%;
   height: 100%;
   background: var(--ink);
 }
 
 .compression-dim {
-  width: 92.91%;
+  width: 92.92%;
   margin-top: 8px;
   border-top: 1px solid var(--blue);
   position: relative;
@@ -994,4 +994,49 @@ summary:focus-visible {
   .proof-inset {
     padding: 18px 16px;
   }
+}
+
+/* Lab index, shared variables and typography with all project pages. */
+.lab-hero .hero-title {
+  font-size: clamp(38px, 7vw, 76px);
+  max-width: 28ch;
+}
+.lab-hero .page-lead { max-width: 58ch; margin-bottom: 0; }
+.lab-projects h2 { margin-bottom: 22px; }
+.lab-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lab-project { padding: 24px 34px 24px 0; }
+.lab-project + .lab-project {
+  padding: 24px 0 24px 34px;
+  border-left: 1px solid var(--rule-soft);
+}
+.lab-project h3 {
+  margin: 0 0 12px;
+  font-size: clamp(25px, 3.5vw, 39px);
+  line-height: 1.1;
+  letter-spacing: -.03em;
+}
+.lab-project h3 a { display: inline-block; padding: 4px 0; text-decoration: none; }
+.lab-project h3 a span { color: var(--blue); font-size: .68em; vertical-align: .1em; }
+.lab-project h3 a:hover { color: var(--blue); }
+.lab-project p:not(.kicker) { max-width: 50ch; }
+.project-data {
+  margin: 20px 0 0;
+  color: var(--muted);
+  font: 12px/1.55 var(--mono);
+}
+.project-data span { padding: 0 3px; }
+.lab-resources .section-title { margin-bottom: 12px; }
+@media (max-width: 600px) {
+  .lab-hero .hero-title br { display: none; }
+  .lab-project-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-project { padding: 12px 0 26px; }
+  .lab-project + .lab-project {
+    padding: 24px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .site-nav { column-gap: 16px; row-gap: 2px; }
 }

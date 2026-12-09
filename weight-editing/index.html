@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weight Editing · Mystique</title>
+  <meta name="description" content="Replay a targeted tensor edit, then inspect local gains, regressions and the exact-parent benchmark.">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-bar">
+        <a class="brand" href="../index.html">MYSTIQUE</a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../index.html">Lab</a>
+          <a href="../weight-editing/index.html" aria-current="page">Weight Editing</a>
+          <a href="../kr/index.html">KR</a>
+          <a href="../play/index.html">Play</a>
+          <a href="../library/index.html">Library</a>
+        </nav>
+      </div>
+      <div class="double-rule" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 01 / REPLAY -->
+    <section id="replay" class="section-band section-band--hero" aria-labelledby="replay-heading">
+      <div class="wrap">
+        <p class="kicker">01 / WEIGHT EDITING</p>
+        <h1 id="replay-heading" class="hero-title">What changes when<br>you edit one tensor?</h1>
+        <a
+          href="#replay-panel"
+          class="replay-trigger"
+          data-replay-trigger
+          aria-expanded="true"
+          aria-controls="replay-panel"
+        >See the replay <span aria-hidden="true">→</span></a>
+
+        <div id="replay-panel" class="replay-panel" tabindex="-1" aria-label="Interactive prompt replay comparing parent and edited checkpoints">
+          <div class="replay-panel-top">
+            <div class="replay-prompt-block">
+              <p class="replay-prompt-label">Recorded prompt</p>
+              <p class="replay-prompt-text">Calculate Brazil’s population density in 2022 given 213 million people and a land area of 8.5 million km².</p>
+            </div>
+            <div class="replay-controls" role="group" aria-label="Output view selector">
+              <button type="button" class="btn-tab" data-replay-mode="compare" aria-pressed="true">Compare</button>
+              <button type="button" class="btn-tab" data-replay-mode="parent" aria-pressed="false">Parent (d0120ae6)</button>
+              <button type="button" class="btn-tab" data-replay-mode="edited" aria-pressed="false">Edited (e43f20ab)</button>
+              <button type="button" class="btn-close" data-replay-close aria-label="Close replay panel">Close</button>
+            </div>
+          </div>
+
+          <div class="replay-outputs" data-replay-outputs data-mode="compare">
+            <article class="replay-card" data-replay-card="parent" aria-label="Exact parent output">
+              <div class="replay-card-meta">
+                <span><strong>PARENT</strong> · d0120ae6</span>
+                <span class="muted">Direct text output</span>
+              </div>
+              <p class="replay-excerpt">“The population density is approximately 25.06%.”</p>
+              <p class="replay-note">Wrong unit (% instead of people/km²); answered directly without calling a tool.</p>
+            </article>
+
+            <article class="replay-card replay-card--edited" data-replay-card="edited" aria-label="Edited checkpoint output">
+              <div class="replay-card-meta">
+                <span class="blue"><strong>EDITED</strong> · e43f20ab</span>
+                <span class="blue">Tool call emitted</span>
+              </div>
+              <pre class="replay-payload">calculate_density({country:"Brazil",year:2022,population:213000000,land_area:8500000})</pre>
+              <p class="replay-note">Emitted structured arguments; no tool execution recorded.</p>
+            </article>
+          </div>
+
+          <div class="replay-panel-footer">
+            <span>Exact checkpoints only — no simulated weight interpolation.</span>
+            <span>
+              <a class="text-link" href="../library/one-tensor-edit.html">What a tensor replacement means →</a>
+              &nbsp;·&nbsp;
+              <a class="text-link" href="../play/index.html">Try One Weight toy →</a>
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-visual-grid">
+          <figure class="schematic-figure">
+            <svg
+              class="schematic-svg"
+              viewBox="0 0 360 348"
+              role="img"
+              aria-labelledby="schematic-title schematic-desc"
+            >
+              <title id="schematic-title">Schematic layer stack with Layer 23 tensor replacement highlighted</title>
+              <desc id="schematic-desc">Illustrative 32-band stack showing frozen model layers as black hairlines, Layer 23 highlighted in blue as one tensor replaced, and a right-angle callout connecting to the Qwen3.5-0.8B scorecard. Band count is schematic rather than an architectural claim.</desc>
+
+              <!-- Left frozen-layer bracket -->
+              <line x1="42" y1="14" x2="50" y2="14" stroke="#C9C6BE" stroke-width="1"/>
+              <line x1="42" y1="14" x2="42" y2="332.5" stroke="#C9C6BE" stroke-width="1"/>
+              <line x1="42" y1="332.5" x2="50" y2="332.5" stroke="#C9C6BE" stroke-width="1"/>
+              <text
+                x="24"
+                y="173"
+                transform="rotate(-90 24 173)"
+                text-anchor="middle"
+                font-family="SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace"
+                font-size="9.5"
+                letter-spacing="1.1"
+                fill="#55544F"
+              >FROZEN MODEL LAYERS</text>
+
+              <!-- 23 black hairlines above Layer 23 -->
+              <g stroke="#141413" stroke-width="1.2">
+                <line x1="58" y1="14" x2="296" y2="14"/>
+                <line x1="58" y1="23.5" x2="296" y2="23.5"/>
+                <line x1="58" y1="33" x2="296" y2="33"/>
+                <line x1="58" y1="42.5" x2="296" y2="42.5"/>
+                <line x1="58" y1="52" x2="296" y2="52"/>
+                <line x1="58" y1="61.5" x2="296" y2="61.5"/>
+                <line x1="58" y1="71" x2="296" y2="71"/>
+                <line x1="58" y1="80.5" x2="296" y2="80.5"/>
+                <line x1="58" y1="90" x2="296" y2="90"/>
+                <line x1="58" y1="99.5" x2="296" y2="99.5"/>
+                <line x1="58" y1="109" x2="296" y2="109"/>
+                <line x1="58" y1="118.5" x2="296" y2="118.5"/>
+                <line x1="58" y1="128" x2="296" y2="128"/>
+                <line x1="58" y1="137.5" x2="296" y2="137.5"/>
+                <line x1="58" y1="147" x2="296" y2="147"/>
+                <line x1="58" y1="156.5" x2="296" y2="156.5"/>
+                <line x1="58" y1="166" x2="296" y2="166"/>
+                <line x1="58" y1="175.5" x2="296" y2="175.5"/>
+                <line x1="58" y1="185" x2="296" y2="185"/>
+                <line x1="58" y1="194.5" x2="296" y2="194.5"/>
+                <line x1="58" y1="204" x2="296" y2="204"/>
+                <line x1="58" y1="213.5" x2="296" y2="213.5"/>
+                <line x1="58" y1="223" x2="296" y2="223"/>
+              </g>
+
+              <!-- Highlighted Layer 23 band + right-angle callout -->
+              <line x1="58" y1="244" x2="74" y2="244" stroke="#1452FF" stroke-width="1.5"/>
+              <text
+                x="80"
+                y="247.5"
+                font-family="SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace"
+                font-size="10.2"
+                font-weight="700"
+                letter-spacing="0.4"
+                fill="#1452FF"
+              >LAYER 23 · 1 TENSOR REPLACED</text>
+              <path
+                class="callout-draw"
+                d="M 272 244 L 330 244 L 330 14 L 360 14"
+                fill="none"
+                stroke="#1452FF"
+                stroke-width="1.5"
+              />
+
+              <!-- 8 black hairlines below Layer 23 (32 schematic bands total) -->
+              <g stroke="#141413" stroke-width="1.2">
+                <line x1="58" y1="266" x2="296" y2="266"/>
+                <line x1="58" y1="275.5" x2="296" y2="275.5"/>
+                <line x1="58" y1="285" x2="296" y2="285"/>
+                <line x1="58" y1="294.5" x2="296" y2="294.5"/>
+                <line x1="58" y1="304" x2="296" y2="304"/>
+                <line x1="58" y1="313.5" x2="296" y2="313.5"/>
+                <line x1="58" y1="323" x2="296" y2="323"/>
+                <line x1="58" y1="332.5" x2="296" y2="332.5"/>
+              </g>
+            </svg>
+            <figcaption class="schematic-caption">Schematic 32-band stack (illustrative diagram; not an architectural layer-count claim).</figcaption>
+          </figure>
+
+          <div>
+            <h2 class="sub-title">Parent vs. Edited Scorecard — Qwen3.5-0.8B</h2>
+            <p class="scorecard-source">
+              Source: <a class="text-link" href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/" rel="noopener noreferrer">Delta League submission 1bacbec2</a> &amp; local diagnostic scorecard (Dec 7, 2026)
+            </p>
+
+            <div class="scorecard-table-wrap">
+              <table class="scorecard-table">
+                <caption class="skip-link">Qwen3.5-0.8B local diagnostic comparison between exact parent d0120ae6 and edit e43f20ab</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Local diagnostic screen</th>
+                    <th scope="col">Parent (d0120ae6)</th>
+                    <th scope="col"><span class="skip-link">Change</span></th>
+                    <th scope="col">Edited (e43f20ab)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Simple tool calls</td>
+                    <td class="num">6/12</td>
+                    <td class="arrow" aria-hidden="true">→</td>
+                    <td class="num gain">8/12</td>
+                  </tr>
+                  <tr>
+                    <td>Multiple tool calls</td>
+                    <td class="num">4/12</td>
+                    <td class="arrow" aria-hidden="true">→</td>
+                    <td class="num gain">6/12</td>
+                  </tr>
+                  <tr>
+                    <td>Irrelevance / no-tool</td>
+                    <td class="num">6/12</td>
+                    <td class="arrow" aria-hidden="true">→</td>
+                    <td class="num">5/12</td>
+                  </tr>
+                  <tr>
+                    <td>ARC reasoning</td>
+                    <td class="num">47/64</td>
+                    <td class="arrow" aria-hidden="true">→</td>
+                    <td class="num">45/64</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <aside class="proof-inset" aria-label="Public proof summary">
+              <p class="proof-inset-kicker">PUBLIC PROOF</p>
+              <h3 class="proof-inset-title">Tied #6 on Delta League</h3>
+              <p>Dec 7, 2026 snapshot</p>
+              <p>53.70% edited / 54.90% parent</p>
+              <p>Private test (-1.20 pp vs. parent · 17.40% track baseline)</p>
+              <p class="proof-inset-link">
+                <a class="text-link" href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/" rel="noopener noreferrer">View public submission ↗</a>
+                &nbsp;·&nbsp;
+                <a class="text-link" href="../library/exact-parent-comparison.html">Why exact parent matters →</a>
+              </p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / MEASURED EVIDENCE -->
+    <section id="evidence" class="section-band" aria-labelledby="evidence-heading">
+      <div class="wrap">
+        <p class="kicker">02 / MEASURED EVIDENCE</p>
+        <h2 id="evidence-heading" class="section-title">What Changed &amp; What Didn't</h2>
+
+        <div class="evidence-cols">
+          <div>
+            <h3 class="evidence-group-title">Local Tool-Call Gains</h3>
+            <ul class="metric-list">
+              <li class="metric-row">
+                <span class="metric-label">Simple tool calls: 6/12 → 8/12</span>
+                <svg class="metric-tick-svg" viewBox="0 0 148 18" role="img" aria-label="Simple tool calls moved from 6 of 12 to 8 of 12">
+                  <line x1="2" y1="9" x2="146" y2="9" stroke="#D4D0C7" stroke-width="1.5"/>
+                  <line x1="2" y1="4" x2="2" y2="14" stroke="#141413" stroke-width="1.3"/>
+                  <line x1="146" y1="4" x2="146" y2="14" stroke="#B4B0A8" stroke-width="1.2"/>
+                  <line x1="2" y1="9" x2="74" y2="9" stroke="#141413" stroke-width="1.8"/>
+                  <line x1="74" y1="9" x2="98" y2="9" stroke="#1452FF" stroke-width="2"/>
+                  <line x1="74" y1="4" x2="74" y2="14" stroke="#141413" stroke-width="1.6"/>
+                  <line x1="98" y1="3" x2="98" y2="15" stroke="#1452FF" stroke-width="1.8"/>
+                </svg>
+              </li>
+              <li class="metric-row">
+                <span class="metric-label">Multiple tool calls: 4/12 → 6/12</span>
+                <svg class="metric-tick-svg" viewBox="0 0 148 18" role="img" aria-label="Multiple tool calls moved from 4 of 12 to 6 of 12">
+                  <line x1="2" y1="9" x2="146" y2="9" stroke="#D4D0C7" stroke-width="1.5"/>
+                  <line x1="2" y1="4" x2="2" y2="14" stroke="#141413" stroke-width="1.3"/>
+                  <line x1="146" y1="4" x2="146" y2="14" stroke="#B4B0A8" stroke-width="1.2"/>
+                  <line x1="2" y1="9" x2="50" y2="9" stroke="#141413" stroke-width="1.8"/>
+                  <line x1="50" y1="9" x2="74" y2="9" stroke="#1452FF" stroke-width="2"/>
+                  <line x1="50" y1="4" x2="50" y2="14" stroke="#141413" stroke-width="1.6"/>
+                  <line x1="74" y1="3" x2="74" y2="15" stroke="#1452FF" stroke-width="1.8"/>
+                </svg>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="evidence-group-title">Controls That Regressed</h3>
+            <ul class="metric-list">
+              <li class="metric-row">
+                <span class="metric-label">No-tool completion: 6/12 → 5/12</span>
+                <svg class="metric-tick-svg" viewBox="0 0 148 18" role="img" aria-label="No-tool completion regressed from 6 of 12 to 5 of 12">
+                  <line x1="2" y1="9" x2="146" y2="9" stroke="#D4D0C7" stroke-width="1.5"/>
+                  <line x1="2" y1="4" x2="2" y2="14" stroke="#141413" stroke-width="1.3"/>
+                  <line x1="146" y1="4" x2="146" y2="14" stroke="#B4B0A8" stroke-width="1.2"/>
+                  <line x1="2" y1="9" x2="62" y2="9" stroke="#141413" stroke-width="1.8"/>
+                  <line x1="62" y1="9" x2="74" y2="9" stroke="#55544F" stroke-width="1.5"/>
+                  <line x1="62" y1="3" x2="62" y2="15" stroke="#1452FF" stroke-width="1.8"/>
+                  <line x1="74" y1="4" x2="74" y2="14" stroke="#141413" stroke-width="1.6"/>
+                </svg>
+              </li>
+              <li class="metric-row">
+                <span class="metric-label">ARC reasoning: 47/64 → 45/64</span>
+                <svg class="metric-tick-svg" viewBox="0 0 148 18" role="img" aria-label="ARC reasoning regressed from 47 of 64 to 45 of 64">
+                  <line x1="2" y1="9" x2="146" y2="9" stroke="#D4D0C7" stroke-width="1.5"/>
+                  <line x1="2" y1="4" x2="2" y2="14" stroke="#141413" stroke-width="1.3"/>
+                  <line x1="146" y1="4" x2="146" y2="14" stroke="#B4B0A8" stroke-width="1.2"/>
+                  <line x1="2" y1="9" x2="103.2" y2="9" stroke="#141413" stroke-width="1.8"/>
+                  <line x1="103.2" y1="9" x2="107.8" y2="9" stroke="#55544F" stroke-width="1.5"/>
+                  <line x1="103.2" y1="3" x2="103.2" y2="15" stroke="#1452FF" stroke-width="1.8"/>
+                  <line x1="107.8" y1="4" x2="107.8" y2="14" stroke="#141413" stroke-width="1.6"/>
+                </svg>
+              </li>
+              <li class="metric-row">
+                <span class="metric-label">Private test aggregate: 54.90% → 53.70%</span>
+                <svg class="metric-tick-svg" viewBox="0 0 148 18" role="img" aria-label="Private test aggregate moved from 54.90 percent parent to 53.70 percent edited">
+                  <line x1="2" y1="9" x2="146" y2="9" stroke="#D4D0C7" stroke-width="1.5"/>
+                  <line x1="2" y1="4" x2="2" y2="14" stroke="#141413" stroke-width="1.3"/>
+                  <line x1="146" y1="4" x2="146" y2="14" stroke="#B4B0A8" stroke-width="1.2"/>
+                  <line x1="2" y1="9" x2="79.3" y2="9" stroke="#141413" stroke-width="1.8"/>
+                  <line x1="79.3" y1="9" x2="81.1" y2="9" stroke="#55544F" stroke-width="1.5"/>
+                  <line x1="79.3" y1="3" x2="79.3" y2="15" stroke="#1452FF" stroke-width="1.8"/>
+                  <line x1="81.1" y1="4" x2="81.1" y2="14" stroke="#141413" stroke-width="1.6"/>
+                </svg>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="evidence-footnote">
+          Local diagnostic screens (denominators 12 and 64) are separate from the Delta League private aggregate test (54.90% exact parent vs. 53.70% edited; 17.40% original track baseline). One auditable tensor replacement, evaluated under equal conditions against the exact parent.
+        </p>
+        <div class="evidence-links">
+          <a class="text-link" href="../evidence/index.html">Full evidence breakdown →</a>
+          <a class="text-link" href="../library/dec-7-field-note.html">Dec 7, 2026 field note →</a>
+          <a class="text-link" href="../play/index.html">Explore improvement vs. regression in Play →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PILOT -->
+    <section id="pilot" class="section-band" aria-labelledby="pilot-heading">
+      <div class="wrap">
+        <p class="kicker">PILOT</p>
+        <div class="pilot-row">
+          <h2 id="pilot-heading" class="section-title">Bring one checkpoint and one workload</h2>
+          <a class="btn-solid" href="../pilot/index.html">Read the pilot scope</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div><a class="brand" href="../index.html">MYSTIQUE</a><p class="footer-meta">Independent research on editing and compressing open-weight models.</p></div>
+      <div><p class="footer-heading">Projects</p><ul class="footer-links"><li><a href="../weight-editing/index.html">Weight Editing</a></li><li><a href="../kr/index.html">KR · Model Compression</a></li></ul></div>
+      <div><p class="footer-heading">Explore</p><ul class="footer-links"><li><a href="../play/index.html">Play</a></li><li><a href="../library/index.html">Library</a></li><li><a href="../pilot/index.html">Pilot scope</a></li></ul></div>
+    </div>
+  </footer>
+  <script src="../app.js" defer></script>
+</body>
+</html>
