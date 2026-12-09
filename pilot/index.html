@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilot — Bring One Checkpoint and One Workload · MYSTIQUE</title>
+  <meta name="description" content="Local pilot scope: evaluate one checkpoint and one workload against its exact parent, with public Delta League evidence linked.">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-bar">
+        <a class="brand" href="../index.html">MYSTIQUE</a>
+        <nav class="site-nav" aria-label="Primary sections">
+          <a href="../index.html#replay">01 Replay</a>
+          <a href="../evidence/index.html">02 Evidence</a>
+          <a href="../index.html#compression">03 Compression</a>
+          <a href="index.html" aria-current="page">04 Pilot</a>
+        </nav>
+      </div>
+      <div class="double-rule" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section-band section-band--hero">
+      <div class="wrap prose">
+        <p class="breadcrumb"><a href="../index.html">Home</a> / Pilot</p>
+        <p class="kicker">04 / PILOT</p>
+        <h1 class="hero-title">Bring one checkpoint<br>and one workload.</h1>
+        <p class="page-lead">
+          A scoped pilot compares a single candidate edit against its exact parent checkpoint on one concrete workload, measuring both target behavior and guard regressions under identical evaluation conditions.
+        </p>
+
+        <h2>What gets measured</h2>
+        <ul>
+          <li><strong>Exact-parent parity:</strong> Side-by-side comparison between the unmodified parent checkpoint and the candidate edit on identical prompts and parameters.</li>
+          <li><strong>Target vs. guard split:</strong> Separate reporting of intended behavioral changes (such as tool-call emission) alongside non-target guard checks (such as no-tool cases and reasoning controls).</li>
+          <li><strong>Separate compression check:</strong> Where parameter reduction is evaluated, checkpoint reload verification is reported independently from task quality and latency.</li>
+        </ul>
+
+        <div class="callout-box callout-box--blue" role="note" aria-label="Pilot contact notice">
+          <p class="kicker" style="margin-bottom: 6px;">CONTACT STATUS</p>
+          <p style="margin: 0;">
+            <strong>Pilot contact is not listed on this preview.</strong> No intake form, email address, or external submission endpoint is active here.
+          </p>
+        </div>
+
+        <h2>Existing public evidence</h2>
+        <p>
+          The only external verification linked from this preview is the published Qwen3.5-0.8B benchmark record on Delta League:
+          <a class="text-link" href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/" rel="noopener noreferrer">Delta League submission 1bacbec2 ↗</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <strong class="brand">MYSTIQUE</strong>
+          <p class="footer-meta">Public research preview.</p>
+        </div>
+        <div>
+          <p class="footer-heading">Navigate</p>
+          <ul class="footer-links">
+            <li><a href="../index.html">Home &amp; Replay</a></li>
+            <li><a href="../play/index.html">Play — One Weight Exercise</a></li>
+            <li><a href="../evidence/index.html">02 Evidence Breakdown</a></li>
+            <li><a href="../library/index.html">Library — Wiki &amp; Notes</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Notes</p>
+          <ul class="footer-links">
+            <li><a href="../library/one-tensor-edit.html">What a tensor replacement means</a></li>
+            <li><a href="../library/exact-parent-comparison.html">Exact-parent comparison</a></li>
+            <li><a href="../library/dec-7-field-note.html">Dec 7, 2026 field note</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

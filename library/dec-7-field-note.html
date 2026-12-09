@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dec 7, 2026 Field Note — Library · MYSTIQUE</title>
+  <meta name="description" content="Dated Dec 7, 2026 field note recording the Delta League Qwen3.5-0.8B snapshot, local diagnostics, and open limitations.">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-bar">
+        <a class="brand" href="../index.html">MYSTIQUE</a>
+        <nav class="site-nav" aria-label="Primary sections">
+          <a href="../index.html#replay">01 Replay</a>
+          <a href="../evidence/index.html">02 Evidence</a>
+          <a href="../index.html#compression">03 Compression</a>
+          <a href="../pilot/index.html">04 Pilot</a>
+        </nav>
+      </div>
+      <div class="double-rule" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <article class="section-band section-band--hero">
+      <div class="wrap prose">
+        <p class="breadcrumb"><a href="../index.html">Home</a> / <a href="index.html">Library</a> / Dec 7, 2026 Field Note</p>
+        <p class="kicker">FIELD NOTE · 2026-12-07</p>
+        <h1 class="hero-title">Dec 7, 2026 snapshot<br>&amp; recorded limits</h1>
+
+        <p>
+          <strong>Subject:</strong> Qwen3.5-0.8B single-tensor replacement (<code>e43f20ab</code> vs. exact parent <code>d0120ae6</code>).<br>
+          <strong>Public source:</strong> <a class="text-link" href="https://deltaleague.ai/submissions/1bacbec2-8ae1-458f-b2b4-7da41b0378ca/" rel="noopener noreferrer">Delta League submission 1bacbec2 ↗</a>.
+        </p>
+
+        <h2>1. Public private-test snapshot</h2>
+        <ul>
+          <li><strong>Snapshot rank:</strong> Tied #6 on Delta League (dated Dec 7, 2026; not a claim of current standing).</li>
+          <li><strong>Exact parent (<code>d0120ae6</code>):</strong> <code>54.90%</code> on private test.</li>
+          <li><strong>Edited checkpoint (<code>e43f20ab</code>):</strong> <code>53.70%</code> on private test (<code>-1.20 percentage points</code> vs. exact parent).</li>
+          <li><strong>Original track baseline:</strong> <code>17.40%</code> (not the exact parent).</li>
+        </ul>
+
+        <h2>2. Local diagnostic screens (separate from private test)</h2>
+        <ul>
+          <li><strong>Simple tool calls:</strong> <code>6/12 → 8/12</code></li>
+          <li><strong>Multiple tool calls:</strong> <code>4/12 → 6/12</code></li>
+          <li><strong>Irrelevance / no-tool:</strong> <code>6/12 → 5/12</code></li>
+          <li><strong>ARC reasoning:</strong> <code>47/64 → 45/64</code></li>
+        </ul>
+
+        <h2>3. Prompt replay observation</h2>
+        <p>
+          On the prompt <em>“Calculate Brazil’s population density in 2022 given 213 million people and a land area of 8.5 million km².”</em>, parent <code>d0120ae6</code> answered <em>“The population density is approximately 25.06%.”</em> (wrong unit). Edited checkpoint <code>e43f20ab</code> emitted <code>calculate_density</code> with <code>{country:"Brazil",year:2022,population:213000000,land_area:8500000}</code>. No tool execution was recorded.
+        </p>
+
+        <h2>4. Explicit limitations</h2>
+        <ul>
+          <li><strong>Net private-test regression:</strong> While local tool-call screens improved, overall private-test aggregate dropped by <code>1.20 pp</code> relative to the exact parent.</li>
+          <li><strong>Distinct denominators:</strong> Local <code>/12</code> and <code>/64</code> diagnostic checks are small screens and are not equivalent to the private test aggregate.</li>
+          <li><strong>No tool runtime verification in replay:</strong> Only the emitted call arguments were recorded for the Brazil density prompt, not downstream execution.</li>
+          <li><strong>Separate compression work:</strong> Qwen2.5-Coder-7B parameter reduction (<code>7.62B → 7.08B</code>, <code>-0.54B</code> rounded) is a separate project; only reload check is verified, while deployment latency and task quality remain unverified.</li>
+        </ul>
+
+        <div class="callout-box">
+          <p class="kicker" style="margin-bottom: 6px;">NEXT</p>
+          <p style="margin: 0;">
+            <a class="text-link" href="../index.html#replay-panel">Open the interactive replay →</a><br>
+            <a class="text-link" href="../play/index.html">Experiment with the One Weight threshold toy →</a>
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <strong class="brand">MYSTIQUE</strong>
+          <p class="footer-meta">Public research preview.</p>
+        </div>
+        <div>
+          <p class="footer-heading">Library</p>
+          <ul class="footer-links">
+            <li><a href="index.html">Library Index</a></li>
+            <li><a href="one-tensor-edit.html">What a tensor replacement means</a></li>
+            <li><a href="exact-parent-comparison.html">Exact-parent comparison</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Site</p>
+          <ul class="footer-links">
+            <li><a href="../index.html">Home &amp; Replay</a></li>
+            <li><a href="../play/index.html">Play</a></li>
+            <li><a href="../evidence/index.html">Evidence</a></li>
+            <li><a href="../pilot/index.html">Pilot</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

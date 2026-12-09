@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play — One Weight Exercise · MYSTIQUE</title>
+  <meta name="description" content="Interactive One Weight linear threshold exercise illustrating improvement vs. guard regression tradeoffs, plus curated external weight-editing sandboxes.">
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="header-bar">
+        <a class="brand" href="../index.html">MYSTIQUE</a>
+        <nav class="site-nav" aria-label="Primary sections">
+          <a href="../index.html#replay">01 Replay</a>
+          <a href="../evidence/index.html">02 Evidence</a>
+          <a href="../index.html#compression">03 Compression</a>
+          <a href="../pilot/index.html">04 Pilot</a>
+        </nav>
+      </div>
+      <div class="double-rule" aria-hidden="true"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section-band section-band--hero">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="../index.html">Home</a> / Play</p>
+        <p class="kicker">PLAY / ONE WEIGHT EXERCISE</p>
+        <h1 class="hero-title">Move one weight.<br>Watch the guards.</h1>
+        <p class="page-lead">
+          Adjust a single editable coefficient <strong>w₁</strong> on a fixed two-feature linear threshold classifier
+          (<code>score = w₁·x₁ + w₂·x₂ + b</code>, with frozen <code>w₂ = 1.0</code>, <code>b = -2.0</code>, and threshold <code>score ≥ 0</code>).
+          Try to flip Target A and Target B to <code>CALL_TOOL</code> without pushing Guard D or Guard E across the threshold.
+        </p>
+
+        <div class="callout-box callout-box--blue" role="note" aria-label="Synthetic exercise notice">
+          <p class="kicker" style="margin-bottom: 6px;">SYNTHETIC TOY — NOT QWEN3.5-0.8B</p>
+          <p style="margin: 0;">
+            This exercise uses 6 synthetic rows and 1 scalar coefficient to build intuition for why changing a shared parameter improves some prompts while regressing guard cases. It does not load, modify, or simulate Qwen3.5-0.8B weights or Delta League scores.
+            See the <a class="text-link" href="../index.html#replay-panel">actual Qwen3.5-0.8B replay</a> or <a class="text-link" href="../library/one-tensor-edit.html">What a tensor replacement means</a>.
+          </p>
+        </div>
+
+        <div class="toy-grid" style="margin-top: 32px;">
+          <div class="toy-panel">
+            <div class="slider-label-row">
+              <label for="w1-slider" class="mono"><strong>Coefficient w₁</strong></label>
+              <span id="w1-readout" class="mono blue" style="font-size: 20px; font-weight: 700;" aria-live="polite">0.5</span>
+            </div>
+            <input
+              id="w1-slider"
+              class="slider-input"
+              type="range"
+              min="0.0"
+              max="2.5"
+              step="0.1"
+              value="0.5"
+              aria-describedby="w1-help"
+            >
+            <p id="w1-help" class="mono muted" style="font-size: 12px; margin: 4px 0 0;">
+              Baseline w₁ = 0.5. Use Arrow keys or step buttons to move in 0.1 increments.
+            </p>
+
+            <div class="toy-actions">
+              <button type="button" id="w1-dec" class="btn-tab" aria-label="Decrease w1 by 0.1">-0.1</button>
+              <button type="button" id="w1-inc" class="btn-tab" aria-label="Increase w1 by 0.1">+0.1</button>
+              <button type="button" id="w1-reset" class="btn-tab">Reset (0.5)</button>
+            </div>
+
+            <div class="toy-stat-grid">
+              <div>
+                <p class="toy-stat-label">Total score</p>
+                <p id="toy-score" class="toy-stat-val" aria-live="polite">4 / 6</p>
+              </div>
+              <div>
+                <p class="toy-stat-label">Vs. baseline</p>
+                <p id="toy-delta" class="mono" style="font-size: 12.5px; margin: 0;" aria-live="polite">+0 gained / -0 regressed vs. 0.5</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="scorecard-table-wrap">
+            <table class="scorecard-table">
+              <caption class="skip-link">Fixed target, guard, and control examples evaluated under the current w1 coefficient</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Row</th>
+                  <th scope="col">(x₁, x₂)</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Predicted</th>
+                  <th scope="col">Expected</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="toy-rows">
+                <tr>
+                  <td><strong>Target A</strong><span class="muted mono" style="display:block;font-size:11px;">Target example</span></td>
+                  <td class="num">(2.0, 0.0)</td>
+                  <td class="num">-1.00</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num">CALL_TOOL</td>
+                  <td class="num"><span class="badge">Fail</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Target B</strong><span class="muted mono" style="display:block;font-size:11px;">Target example</span></td>
+                  <td class="num">(1.5, -0.5)</td>
+                  <td class="num">-1.75</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num">CALL_TOOL</td>
+                  <td class="num"><span class="badge">Fail</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Control C</strong><span class="muted mono" style="display:block;font-size:11px;">Positive control</span></td>
+                  <td class="num">(1.0, 2.0)</td>
+                  <td class="num">+0.50</td>
+                  <td class="num">CALL_TOOL</td>
+                  <td class="num">CALL_TOOL</td>
+                  <td class="num"><span class="badge">Pass</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Guard D</strong><span class="muted mono" style="display:block;font-size:11px;">No-tool guard</span></td>
+                  <td class="num">(1.0, 0.0)</td>
+                  <td class="num">-1.50</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num"><span class="badge">Pass</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Guard E</strong><span class="muted mono" style="display:block;font-size:11px;">Tight no-tool guard</span></td>
+                  <td class="num">(1.2, 0.1)</td>
+                  <td class="num">-1.30</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num"><span class="badge">Pass</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Control F</strong><span class="muted mono" style="display:block;font-size:11px;">Negative control</span></td>
+                  <td class="num">(0.5, -1.0)</td>
+                  <td class="num">-2.75</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num">NO_TOOL</td>
+                  <td class="num"><span class="badge">Pass</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="mono muted" style="font-size: 12px; margin-top: 12px;">
+              Notice: at <code>w₁ = 1.0..1.5</code>, Target A flips to Pass with zero guard regressions (5/6). Reaching <code>w₁ = 1.7</code> captures Target B as well, but Guard E crosses zero and regresses.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band" aria-labelledby="sandboxes-heading">
+      <div class="wrap">
+        <p class="kicker">EXTERNAL SANDBOXES</p>
+        <h2 id="sandboxes-heading" class="section-title">Manual Weight &amp; MLP Playgrounds</h2>
+        <p class="prose">
+          External links only (not embedded or mirrored here). Each lets you inspect or hand-adjust individual neuron weights and decision boundaries in small networks.
+        </p>
+
+        <div class="link-list-grid">
+          <article class="link-entry">
+            <h3 class="link-entry-title">
+              <a class="text-link" href="https://www.cs.cmu.edu/~dst/NeuronSandbox/" rel="noopener noreferrer">CMU Neuron Sandbox ↗</a>
+            </h3>
+            <p>Interactive single-neuron and small-network weight/threshold sandbox from Carnegie Mellon (David S. Touretzky).</p>
+          </article>
+
+          <article class="link-entry">
+            <h3 class="link-entry-title">
+              <a class="text-link" href="https://serre-lab.github.io/CPSY1291-2026/demos/mlp_playground.html" rel="noopener noreferrer">Brown CPSY1291 MLP Playground ↗</a>
+            </h3>
+            <p>Browser MLP classroom demo from Brown University CPSY1291 showing how hidden units and weights shape linear/nonlinear regions.</p>
+          </article>
+
+          <article class="link-entry">
+            <h3 class="link-entry-title">
+              <a class="text-link" href="https://www.polysimos.com/studio/neural-net" rel="noopener noreferrer">PolySim Neural Net Studio ↗</a>
+            </h3>
+            <p>Interactive neural-network studio for inspecting node activations and layer weights directly in the browser.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band" aria-labelledby="benchmark-heading">
+      <div class="wrap">
+        <p class="kicker">SEPARATE EVALUATION TYPE</p>
+        <h2 id="benchmark-heading" class="section-title">Model-Agent Benchmark (Not Manual Weight Editing)</h2>
+        <div class="prose">
+          <p>
+            Unlike the manual weight-editing tools above, <a class="text-link" href="https://opper.ai/jevman-benchmark/" rel="noopener noreferrer">JevMan Benchmark ↗</a> is a model-agent leaderboard evaluating autonomous agent performance rather than manual parameter inspection or tensor replacement.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <strong class="brand">MYSTIQUE</strong>
+          <p class="footer-meta">Public research preview. Zero external scripts or trackers.</p>
+        </div>
+        <div>
+          <p class="footer-heading">Navigate</p>
+          <ul class="footer-links">
+            <li><a href="../index.html">Home &amp; Replay</a></li>
+            <li><a href="../evidence/index.html">02 Evidence Breakdown</a></li>
+            <li><a href="../library/index.html">Library — Wiki &amp; Notes</a></li>
+            <li><a href="../pilot/index.html">04 Pilot</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Wiki &amp; Notes</p>
+          <ul class="footer-links">
+            <li><a href="../library/one-tensor-edit.html">What a tensor replacement means</a></li>
+            <li><a href="../library/exact-parent-comparison.html">Exact-parent comparison</a></li>
+            <li><a href="../library/dec-7-field-note.html">Dec 7, 2026 field note</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="play.js" defer></script>
+</body>
+</html>
